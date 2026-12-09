@@ -64,3 +64,46 @@ jobs:
         with:
           name: quasar-littletiles-26.3
           path: out/*.jar
+
+      # Boots a real dedicated server with LittleTiles + our CreativeCore and fails the run if it doesn't reach "Done".
+      # Catches client-only classes leaking into common code (NeoForge 26.x no longer strips @OnlyIn(Dist.CLIENT) code).
+      - name: Dedicated server smoke test
+        env:
+          NEOFORGE_VERSION: 26.3.0.118
+        run: |
+          ./gradlew :CreativeCore:build --stacktrace -q
+          mkdir -p server/mods
+          find LittleTiles/build/libs CreativeCore/build/libs -name "*.jar" ! -name "*sources*" ! -name "*api*" -exec cp {} server/mods/ \;
+          ls -la server/mods
+          curl -sSfL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/${NEOFORGE_VERSION}/neoforge-${NEOFORGE_VERSION}-installer.jar"
+          java -jar installer.jar --installServer server > installer.log 2>&1 || { tail -50 installer.log; exit 1; }
+          cd server
+          echo "eula=true" > eula.txt
+          printf 'level-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\n' > server.properties
+          echo "-Xmx2G" > user_jvm_args.txt
+          mkfifo console
+          ( ./run.sh nogui < console > ../server.log 2>&1; echo $? > ../server.exit ) &
+          exec 3>console
+          for i in $(seq 1 120); do
+            if grep -q 'Done (' ../server.log; then echo "Server reached Done, stopping"; echo stop >&3; break; fi
+            if [ -f ../server.exit ]; then break; fi
+            sleep 5
+          done
+          exec 3>&-
+          wait
+          cd ..
+          echo "----- server errors -----"
+          grep -nE "ERROR|FATAL|Exception|NoClassDefFoundError" server.log | head -60 || true
+          echo "----- server log tail -----"
+          tail -40 server.log
+          grep -q 'Done (' server.log || { echo "::error::Dedicated server did not start"; exit 1; }
+
+      - name: Upload server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-smoke-log
+          path: |
+            server.log
+            server/crash-reports/
+          if-no-files-found: ignore

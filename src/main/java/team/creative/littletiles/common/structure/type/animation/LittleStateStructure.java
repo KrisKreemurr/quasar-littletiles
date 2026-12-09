@@ -13,7 +13,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import team.creative.creativecore.client.sound.EntitySound;
 import team.creative.creativecore.common.gui.GuiControl;
 import team.creative.creativecore.common.util.math.vec.Vec1d;
 import team.creative.creativecore.common.util.mc.ColorUtils;
@@ -316,7 +315,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
     private void playClient(SoundEvent event, float volume, float pitch) {
         var entity = getAnimationEntity();
         if (entity != null)
-            net.minecraft.client.Minecraft.getInstance().getSoundManager().play(new EntitySound(event, getAnimationEntity(), volume, pitch, SoundSource.BLOCKS));
+            team.creative.littletiles.client.sound.LittleStructureSoundClient.playOnEntity(event, entity, volume, pitch);
         else
             getStructureLevel().playLocalSound(getStructurePos(), event, SoundSource.BLOCKS, volume, pitch, false);
     }
