@@ -90,7 +90,9 @@ jobs:
             sleep 5
           done
           exec 3>&-
-          wait
+          # Give it up to 2 minutes to stop, then kill it so a hung server can't stall the run
+          for j in $(seq 1 24); do [ -f ../server.exit ] && break; sleep 5; done
+          pkill -f 'neoforge' || true
           cd ..
           echo "----- server errors -----"
           grep -nE "ERROR|FATAL|Exception|NoClassDefFoundError" server.log | head -60 || true
