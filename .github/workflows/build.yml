@@ -81,7 +81,7 @@ jobs:
           CHECK_FAILED=0
           LT_JAR=$(ls server/mods/LittleTiles_*.jar | head -1)
           CC_JAR=$(ls server/mods/CreativeCore_*.jar | head -1)
-          timeout 600 java .github/scripts/ServerClassCheck.java "$LT_JAR" server "$CC_JAR" 2>&1 | grep -v "^\[" | tee classcheck.log || true
+          timeout 600 java LittleTiles/.github/scripts/ServerClassCheck.java "$LT_JAR" server "$CC_JAR" 2>&1 | grep -v "^\[" | tee classcheck.log || true
           grep -q "No client-only class leaks found" classcheck.log || CHECK_FAILED=1
           cd server
           echo "eula=true" > eula.txt
