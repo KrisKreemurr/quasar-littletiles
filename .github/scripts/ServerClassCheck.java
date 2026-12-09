@@ -14,6 +14,11 @@ import java.util.stream.Stream;
  * Usage: java ServerClassCheck.java <mod jar> <server dir> [extra jars...] */
 public class ServerClassCheck {
     
+    /** Client-only by design and never loaded on a server (only reached from client code paths). */
+    static final java.util.Set<String> CLIENT_ONLY = java.util.Set.of("team.creative.littletiles.common.entity.particle.LittleParticle", // a client Particle, spawned via client/render/particle/LittleParticleSpawner
+        "team.creative.littletiles.common.math.face.LittleFace$1" // enum switch map for FaceInfo.Extent, only built when render faces are generated
+    );
+    
     static boolean isClientLeak(Throwable t) {
         for (Throwable c = t; c != null; c = c.getCause()) {
             String m = String.valueOf(c.getMessage());
@@ -57,7 +62,7 @@ public class ServerClassCheck {
                 try {
                     Class.forName(name, true, loader);
                 } catch (Throwable t) {
-                    if (isClientLeak(t))
+                    if (isClientLeak(t) && !CLIENT_ONLY.contains(name))
                         leaks.put(name, describe(t));
                     else
                         otherErrors++;

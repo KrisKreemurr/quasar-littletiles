@@ -138,7 +138,7 @@ public class LittleAnimationLevel extends Level implements LittleSubLevel, Itera
         BlockState blockstate = this.getBlockState(pos);
         if (blockstate != state) {
             this.setBlock(pos, state, 19);
-            Player player = Minecraft.getInstance().player;
+            Player player = team.creative.littletiles.client.LittleClientAccess.player();
             if (player.isColliding(pos, state))
                 player.absSnapTo(vec.x, vec.y, vec.z);
         }

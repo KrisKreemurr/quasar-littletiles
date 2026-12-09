@@ -41,7 +41,7 @@ public class LittleEntityTransitionPacket extends CreativePacket {
         LittleEntity entity = LittleTiles.ANIMATION_HANDLERS.find(true, targetLevel);
         Level level;
         if (entity == null)
-            level = Minecraft.getInstance().level;
+            level = team.creative.littletiles.client.LittleClientAccess.level();
         else
             level = (Level) entity.getSubLevel();
         

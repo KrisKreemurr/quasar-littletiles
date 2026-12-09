@@ -313,9 +313,9 @@ public class BlockTile extends BaseEntityBlock implements LittlePhysicBlock, Sim
     
     @OnlyIn(Dist.CLIENT)
     public VoxelShape getSelectionShape(BlockGetter level, BlockPos pos) {
-        LittleTileContext tileContext = LittleTileContext.selectFocused(level, pos, Minecraft.getInstance().player);
+        LittleTileContext tileContext = LittleTileContext.selectFocused(level, pos, team.creative.littletiles.client.LittleClientAccess.player());
         if (tileContext.isComplete()) {
-            if (selectEntireBlock((LittleActionSource) Minecraft.getInstance().player, LittleActionHandlerClient.isUsingSecondMode()))
+            if (selectEntireBlock((LittleActionSource) team.creative.littletiles.client.LittleClientAccess.player(), LittleActionHandlerClient.isUsingSecondMode()))
                 return tileContext.parent.getBE().getBlockShape();
             if (LittleTiles.CONFIG.rendering.highlightStructureBox && tileContext.parent.isStructure())
                 try {
@@ -672,7 +672,7 @@ public class BlockTile extends BaseEntityBlock implements LittlePhysicBlock, Sim
     
     @OnlyIn(Dist.CLIENT)
     public SoundType getSoundTypeClient(BlockState state, LevelReader level, BlockPos pos) {
-        LittleTileContext result = LittleTileContext.selectFocused(level, pos, Minecraft.getInstance().player);
+        LittleTileContext result = LittleTileContext.selectFocused(level, pos, team.creative.littletiles.client.LittleClientAccess.player());
         if (result.isComplete())
             return result.tile.getSound();
         return null;

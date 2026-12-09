@@ -119,7 +119,7 @@ public class LittleTilesConfig {
         @OnlyIn(Dist.CLIENT)
         private void configuredClient() {
             Minecraft mc = Minecraft.getInstance();
-            LittleTilesClient.ACTION_HANDLER.setting.refreshGrid(mc.player);
+            LittleTilesClient.ACTION_HANDLER.setting.refreshGrid(team.creative.littletiles.client.LittleClientAccess.player());
             ItemMultiTiles.reloadExampleStructures(mc.getResourceManager());
         }
     }
