@@ -73,7 +73,7 @@ jobs:
         run: |
           ./gradlew :CreativeCore:build --stacktrace -q
           mkdir -p server/mods
-          find LittleTiles/build/libs CreativeCore/build/libs -name "*.jar" ! -name "*sources*" ! -name "*api*" -exec cp {} server/mods/ \;
+          find LittleTiles/build/libs CreativeCore/build/libs -name "*.jar" ! -iname "*source*" ! -iname "*api*" -exec cp {} server/mods/ \;
           ls -la server/mods
           curl -sSfL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/${NEOFORGE_VERSION}/neoforge-${NEOFORGE_VERSION}-installer.jar"
           java -jar installer.jar --installServer server > installer.log 2>&1 || { tail -50 installer.log; exit 1; }
