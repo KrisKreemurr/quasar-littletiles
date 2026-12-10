@@ -30,6 +30,9 @@ jobs:
         with:
           path: LittleTiles
 
+      - name: No raw OpenGL calls (26.x renders with Vulkan)
+        run: python3 LittleTiles/tools/check_no_raw_gl.py LittleTiles/src/main
+
       - name: Only build CreativeCore + LittleTiles, on our NeoForge version
         run: |
           sed -i '/^include/d; /^\/\/include/d' settings.gradle
